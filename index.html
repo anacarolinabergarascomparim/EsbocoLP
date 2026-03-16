@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketplace de Terrenos | VP Investments</title>
+    
+    <!-- Tailwind CSS para estilização rápida e responsiva -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Configuração White-Label: Tailwind Custom Colors -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        partner: {
+                            DEFAULT: 'var(--color-primary)',
+                            dark: 'var(--color-primary-dark)',
+                        },
+                        accent: {
+                            DEFAULT: 'var(--color-accent)',
+                            hover: 'var(--color-accent-hover)',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Montserrat', 'sans-serif'], 
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* =========================================================
+           CONFIGURAÇÃO WHITE-LABEL (PALETA AZUL E DOURADO)
+           ========================================================= */
+        :root {
+            /* Cor Principal do Parceiro (Azul Profissional) */
+            --color-primary: #1e3a8a; /* blue-900 */
+            --color-primary-dark: #172554; /* blue-950 */
+            
+            /* Cor de Destaque / Botões (Dourado) */
+            --color-accent: #d97706; /* amber-600 */
+            --color-accent-hover: #b45309; /* amber-700 */
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@500;600;700;800&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* Fundo claro */
+        }
+
+        /* Gradiente adaptado para tons de azul escuro com padrão sutil */
+        .hero-bg {
+            background-color: #0f172a;
+            background-image: 
+                linear-gradient(rgba(30, 58, 138, 0.90), rgba(15, 23, 42, 0.95)), 
+                url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        /* Glassmorphism utility */
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col min-h-screen selection:bg-partner selection:text-white overflow-x-hidden">
+
+    <!-- 1. HEADER (Efeito Glassmorphism na rolagem) -->
+    <header class="bg-white/90 backdrop-blur-md shadow-sm sticky top-0 z-50 border-b border-slate-200 transition-all duration-300 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <!-- Logo do Parceiro -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-partner to-partner-dark rounded-md flex items-center justify-center text-white shadow-md shrink-0">
+                    <i data-lucide="map" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                </div>
+                <div>
+                    <h1 class="font-heading font-extrabold text-lg sm:text-xl text-partner leading-tight tracking-tight">VP Investments</h1>
+                    <p data-i18n="subtitle" class="text-[8px] sm:text-[10px] text-slate-500 font-bold tracking-[0.1em] sm:tracking-[0.15em] uppercase">Mercado de Terrenos</p>
+                </div>
+            </div>
+
+            <!-- Navegação Desktop -->
+            <nav class="hidden lg:flex gap-8 font-semibold text-sm text-slate-600">
+                <a href="#como-funciona" data-i18n="nav_how" class="hover:text-partner transition-colors duration-200">Como Funciona</a>
+                <a href="#beneficios" data-i18n="nav_benefits" class="hover:text-partner transition-colors duration-200">Benefícios</a>
+                <a href="#terrenos" data-i18n="nav_lands" class="hover:text-partner transition-colors duration-200">Terrenos Disponíveis</a>
+            </nav>
+
+            <!-- Ações Header (Idioma + CTA) -->
+            <div class="flex items-center gap-3 sm:gap-5">
+                <!-- Seletor de Idiomas -->
+                <select id="language-selector" class="bg-transparent border-none text-slate-600 text-xs sm:text-sm font-bold outline-none cursor-pointer transition-all focus:ring-0 appearance-none hover:text-partner">
+                    <option value="pt">🇧🇷 PT</option>
+                    <option value="en">🇺🇸 EN</option>
+                    <option value="es">🇪🇸 ES</option>
+                </select>
+
+                <!-- CTA Desktop -->
+                <div class="hidden lg:block border-l border-slate-200 pl-5">
+                    <a href="#vender" data-i18n="btn_announce" class="bg-gradient-to-r from-accent to-accent-hover text-white px-6 py-2.5 rounded-md font-bold text-sm transition-all duration-300 shadow-md hover:shadow-lg hover:-translate-y-0.5 inline-block">
+                        Anunciar Terreno
+                    </a>
+                </div>
+
+                <!-- Mobile menu button -->
+                <button id="mobile-menu-button" class="lg:hidden text-slate-600 hover:text-partner transition-colors p-1">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu (Escondido por padrão) -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-b border-slate-200 absolute w-full left-0 top-20 shadow-xl pb-4 px-4">
+            <nav class="flex flex-col gap-4 font-semibold text-base text-slate-700 pt-4">
+                <a href="#como-funciona" data-i18n="nav_how" class="hover:text-partner transition-colors p-2 rounded hover:bg-slate-50">Como Funciona</a>
+                <a href="#beneficios" data-i18n="nav_benefits" class="hover:text-partner transition-colors p-2 rounded hover:bg-slate-50">Benefícios</a>
+                <a href="#terrenos" data-i18n="nav_lands" class="hover:text-partner transition-colors p-2 rounded hover:bg-slate-50">Terrenos Disponíveis</a>
+                <a href="#vender" data-i18n="btn_announce" class="bg-partner text-white px-4 py-3 rounded-md font-bold text-center transition-colors hover:bg-partner-dark mt-2">
+                    Anunciar Terreno
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 2. HERO SECTION -->
+    <section class="hero-bg py-16 sm:py-24 md:py-32 flex items-center relative overflow-hidden">
+        <!-- Elementos decorativos -->
+        <div class="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+            <div class="absolute top-[20%] right-[-10%] md:right-[10%] w-[300px] md:w-[500px] h-[300px] md:h-[500px] bg-partner rounded-full mix-blend-multiply filter blur-[80px] md:blur-[120px] opacity-40"></div>
+            <div class="absolute bottom-[10%] left-[-10%] md:left-[5%] w-[250px] md:w-[400px] h-[250px] md:h-[400px] bg-accent rounded-full mix-blend-multiply filter blur-[80px] md:blur-[100px] opacity-20"></div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 flex flex-col lg:flex-row items-center gap-12 lg:gap-8 w-full">
+            <!-- Texto Principal -->
+            <div class="w-full lg:w-3/5 text-center lg:text-left text-white mt-8 lg:mt-0">
+                <span data-i18n="hero_badge" class="inline-block px-3 sm:px-4 py-1.5 rounded-full bg-accent/20 border border-accent/50 text-accent font-bold tracking-widest uppercase text-[9px] sm:text-[10px] mb-4 sm:mb-6 shadow-[0_0_15px_rgba(217,119,6,0.3)]">Especialistas em Ativos Reais</span>
+                <h2 data-i18n="hero_title" class="font-heading text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold mb-4 sm:mb-6 leading-tight tracking-tight">
+                    Construa seu património com terrenos de alto potencial.
+                </h2>
+                <p data-i18n="hero_desc" class="text-base sm:text-lg md:text-xl text-slate-300 mb-8 sm:mb-10 max-w-xl mx-auto lg:mx-0 font-light leading-relaxed">
+                    Descubra lotes exclusivos para investimento corporativo ou garanta liquidez rápida para a sua propriedade atual através da nossa rede institucional.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center lg:justify-start">
+                    <a href="#terrenos" data-i18n="hero_btn_view" class="bg-accent hover:bg-accent-hover text-white px-6 sm:px-8 py-3.5 sm:py-4 rounded-md font-bold text-sm sm:text-base transition-all duration-300 shadow-[0_4px_14px_0_rgba(217,119,6,0.39)] hover:shadow-[0_6px_20px_rgba(217,119,6,0.23)] hover:-translate-y-1 flex items-center justify-center gap-2">
+                        Explorar Portfólio <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </a>
+                    <a href="#vender" data-i18n="hero_btn_sell" class="glass hover:bg-white/10 text-white px-6 sm:px-8 py-3.5 sm:py-4 rounded-md font-bold text-sm sm:text-base transition-all duration-300 flex items-center justify-center gap-2 hover:-translate-y-1">
+                        Desejo Vender
+                    </a>
+                </div>
+            </div>
+
+            <!-- Card Flutuante (Ilustração de Oportunidade) -->
+            <div class="hidden md:block w-full sm:w-2/3 lg:w-2/5 mx-auto animate-float">
+                <div class="glass p-3 sm:p-4 rounded-2xl shadow-2xl border border-white/20 relative">
+                    <div class="absolute -top-3 sm:-top-4 -right-3 sm:-right-4 bg-accent text-white w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center font-bold shadow-lg transform rotate-12 text-sm sm:text-base">
+                        15%
+                        <span class="text-[8px] sm:text-[10px] absolute bottom-1 sm:bottom-2 block w-full text-center">a.a.</span>
+                    </div>
+                    <img src="https://img.olx.com.br/images/55/557532084937490.jpg" alt="Exemplo de Terreno" class="w-full h-40 sm:h-48 object-cover rounded-xl mb-3 sm:mb-4">
+                    <div class="px-2">
+                        <div class="flex justify-between items-start mb-1">
+                            <h4 data-i18n="float_title" class="font-heading font-bold text-white text-base sm:text-lg">Lote Institucional Texas</h4>
+                            <span class="text-accent font-bold text-sm sm:text-base">$$$</span>
+                        </div>
+                        <p data-i18n="float_desc" class="text-slate-300 text-[10px] sm:text-xs mb-3 flex items-center gap-1"><i data-lucide="map-pin" class="w-3 h-3"></i> Alta Valorização Projetada</p>
+                        <div class="w-full bg-white/20 h-1.5 rounded-full overflow-hidden">
+                            <div class="bg-accent h-full w-3/4 rounded-full"></div>
+                        </div>
+                        <p data-i18n="float_status" class="text-right text-[8px] sm:text-[10px] text-slate-400 mt-1 uppercase font-bold tracking-wider">Fundraising em andamento</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Barra de Estatísticas -->
+    <div class="bg-white border-b border-slate-200 shadow-sm relative z-20 -mt-8 sm:-mt-10 mx-4 lg:mx-auto max-w-5xl rounded-xl">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-y-6 sm:gap-y-8 gap-x-2 p-4 sm:p-6 md:p-8 lg:divide-x divide-slate-100">
+            <div class="text-center px-2 sm:px-4">
+                <p class="font-heading text-xl sm:text-2xl md:text-3xl font-extrabold text-partner mb-1">$50M+</p>
+                <p data-i18n="stat_1" class="text-[9px] sm:text-xs md:text-sm text-slate-500 font-semibold uppercase tracking-wide">Volume Negociado</p>
+            </div>
+            <div class="text-center px-2 sm:px-4 border-l border-slate-100 lg:border-none">
+                <p class="font-heading text-xl sm:text-2xl md:text-3xl font-extrabold text-partner mb-1">120+</p>
+                <p data-i18n="stat_2" class="text-[9px] sm:text-xs md:text-sm text-slate-500 font-semibold uppercase tracking-wide">Lotes Disponíveis</p>
+            </div>
+            <div class="text-center px-2 sm:px-4">
+                <p class="font-heading text-xl sm:text-2xl md:text-3xl font-extrabold text-partner mb-1">14</p>
+                <p data-i18n="stat_3" class="text-[9px] sm:text-xs md:text-sm text-slate-500 font-semibold uppercase tracking-wide">Estados Cobertos</p>
+            </div>
+            <div class="text-center px-2 sm:px-4 border-l border-slate-100 lg:border-none">
+                <p class="font-heading text-xl sm:text-2xl md:text-3xl font-extrabold text-partner mb-1">100%</p>
+                <p data-i18n="stat_4" class="text-[9px] sm:text-xs md:text-sm text-slate-500 font-semibold uppercase tracking-wide">Transações Seguras</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. HOW IT WORKS -->
+    <section id="como-funciona" class="py-16 sm:py-20 md:py-24 bg-slate-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12 sm:mb-16">
+                <span data-i18n="how_tag" class="text-partner font-bold tracking-[0.15em] uppercase text-[10px] sm:text-xs mb-3 block">Processo Simples</span>
+                <h3 data-i18n="how_title" class="font-heading text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 mb-3 sm:mb-4">Metodologia <span class="text-partner">Transparente</span></h3>
+                <p data-i18n="how_desc" class="text-slate-500 max-w-2xl mx-auto text-sm sm:text-base md:text-lg px-2">Processo estruturado e seguro, seja para alocar capital num novo lote ou para liquidar um ativo com rapidez.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 md:gap-10 relative">
+                <!-- Passo 1 -->
+                <div class="bg-white p-6 sm:p-8 md:p-10 rounded-2xl border border-slate-100 shadow-md hover:shadow-xl transition-all duration-300 group hover:-translate-y-1 sm:hover:-translate-y-2">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 bg-blue-50 text-partner rounded-xl flex items-center justify-center mb-4 sm:mb-6 shadow-sm group-hover:bg-partner group-hover:text-white transition-colors duration-300">
+                        <i data-lucide="search" class="w-6 h-6 sm:w-8 sm:h-8"></i>
+                    </div>
+                    <h4 data-i18n="how_step1_title" class="font-heading text-lg sm:text-xl font-bold mb-2 sm:mb-3 text-slate-800 group-hover:text-partner transition-colors">1. Análise de Portfólio</h4>
+                    <p data-i18n="how_step1_desc" class="text-slate-600 text-xs sm:text-sm leading-relaxed">Navegue pelas nossas opções de terrenos com informações detalhadas, geolocalização e análises de mercado aprofundadas.</p>
+                </div>
+
+                <!-- Passo 2 -->
+                <div class="bg-white p-6 sm:p-8 md:p-10 rounded-2xl border border-slate-100 shadow-md hover:shadow-xl transition-all duration-300 group hover:-translate-y-1 sm:hover:-translate-y-2">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 bg-amber-50 text-accent rounded-xl flex items-center justify-center mb-4 sm:mb-6 shadow-sm group-hover:bg-accent group-hover:text-white transition-colors duration-300">
+                        <i data-lucide="message-square" class="w-6 h-6 sm:w-8 sm:h-8"></i>
+                    </div>
+                    <h4 data-i18n="how_step2_title" class="font-heading text-lg sm:text-xl font-bold mb-2 sm:mb-3 text-slate-800 group-hover:text-accent transition-colors">2. Proposta e Negociação</h4>
+                    <p data-i18n="how_step2_desc" class="text-slate-600 text-xs sm:text-sm leading-relaxed">Encontrou o lote ideal? Envie a sua oferta diretamente pela plataforma com a assessoria da nossa equipa de corretores.</p>
+                </div>
+
+                <!-- Passo 3 -->
+                <div class="bg-white p-6 sm:p-8 md:p-10 rounded-2xl border border-slate-100 shadow-md hover:shadow-xl transition-all duration-300 group hover:-translate-y-1 sm:hover:-translate-y-2">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 bg-blue-50 text-partner rounded-xl flex items-center justify-center mb-4 sm:mb-6 shadow-sm group-hover:bg-partner group-hover:text-white transition-colors duration-300">
+                        <i data-lucide="check-circle" class="w-6 h-6 sm:w-8 sm:h-8"></i>
+                    </div>
+                    <h4 data-i18n="how_step3_title" class="font-heading text-lg sm:text-xl font-bold mb-2 sm:mb-3 text-slate-800 group-hover:text-partner transition-colors">3. Fechamento Seguro</h4>
+                    <p data-i18n="how_step3_desc" class="text-slate-600 text-xs sm:text-sm leading-relaxed">Os nossos especialistas jurídicos cuidam de toda a documentação para garantir uma transferência limpa e legalmente protegida.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. LAND LISTINGS (Com imagens imponentes) -->
+    <section id="terrenos" class="py-16 sm:py-20 md:py-24 bg-white border-t border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 sm:mb-12 gap-4 sm:gap-6 pb-4 sm:pb-6">
+                <div>
+                    <span data-i18n="lands_tag" class="text-accent font-bold tracking-[0.15em] uppercase text-[10px] sm:text-xs mb-2 sm:mb-3 block">Inventário Exclusivo</span>
+                    <h3 data-i18n="lands_title" class="font-heading text-2xl sm:text-3xl font-bold text-slate-900 mb-2">Terrenos em Destaque</h3>
+                    <p data-i18n="lands_desc" class="text-slate-500 text-sm sm:text-base">Oportunidades curadas, com imagens reais e alto potencial de valorização.</p>
+                </div>
+                <button data-i18n="lands_btn" class="text-partner font-bold hover:text-partner-dark flex items-center gap-2 transition-colors border-b-2 border-transparent hover:border-partner pb-1 w-fit text-sm sm:text-base mt-2 sm:mt-0">
+                    Explorar mapa completo <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Grid de Cards de Terrenos -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                
+                <!-- Card 1 -->
+                <div class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-lg hover:shadow-2xl transition-all duration-500 group flex flex-col">
+                    <div class="relative h-56 sm:h-64 md:h-72 overflow-hidden">
+                        <img src="https://imoveisnaflorida.com/wp-content/uploads/2024/05/Terrenos-a-Venda.jpeg" alt="Terreno Texas" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-60"></div>
+                        <div data-i18n="card_hot" class="absolute top-3 sm:top-4 left-3 sm:left-4 bg-red-600 text-white text-[9px] sm:text-[10px] uppercase tracking-wider font-bold px-2 sm:px-3 py-1 sm:py-1.5 rounded-md shadow-md flex items-center gap-1">
+                            <i data-lucide="flame" class="w-3 h-3"></i> Hot Listing
+                        </div>
+                        <div class="absolute bottom-3 sm:bottom-4 left-3 sm:left-4 text-white pr-4">
+                            <h4 class="font-heading text-xl sm:text-2xl font-bold leading-tight drop-shadow-md">Lote Panorâmico Valley</h4>
+                            <p class="text-xs sm:text-sm font-medium opacity-90 flex items-center gap-1 drop-shadow-md mt-1"><i data-lucide="map-pin" class="w-3 sm:w-4 h-3 sm:h-4 text-accent"></i> Austin, TX</p>
+                        </div>
+                    </div>
+                    <div class="p-5 sm:p-6 flex-grow flex flex-col bg-slate-50">
+                        <div class="flex justify-between items-center mb-5 sm:mb-6">
+                            <span class="font-heading text-xl sm:text-2xl font-extrabold text-partner">$45,000</span>
+                            <span class="text-[10px] sm:text-xs font-bold bg-green-100 text-green-700 px-2 py-1 rounded border border-green-200 flex items-center gap-1"><i data-lucide="check" class="w-3 h-3"></i> Título Limpo</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 sm:gap-4 mb-5 sm:mb-6 pt-4 border-t border-slate-200 mt-auto">
+                            <div>
+                                <span data-i18n="card_area" class="block text-[9px] sm:text-[10px] uppercase tracking-wider text-slate-500 font-bold mb-1">Área Total</span>
+                                <span class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1 sm:gap-1.5"><i data-lucide="maximize" class="w-3 sm:w-4 h-3 sm:h-4 text-slate-400"></i> 5.2 Acres</span>
+                            </div>
+                            <div>
+                                <span data-i18n="card_zoning" class="block text-[9px] sm:text-[10px] uppercase tracking-wider text-slate-500 font-bold mb-1">Zoneamento</span>
+                                <span class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1 sm:gap-1.5"><i data-lucide="home" class="w-3 sm:w-4 h-3 sm:h-4 text-slate-400"></i> Residencial</span>
+                            </div>
+                        </div>
+                        <button data-i18n="card_btn" class="w-full bg-white border-2 border-partner hover:bg-partner text-partner hover:text-white font-bold py-3 sm:py-3.5 rounded-lg transition-colors duration-300 text-xs sm:text-sm tracking-wide">
+                            Analisar Propriedade
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-lg hover:shadow-2xl transition-all duration-500 group flex flex-col">
+                    <div class="relative h-56 sm:h-64 md:h-72 overflow-hidden">
+                        <img src="https://claudia.abril.com.br/wp-content/uploads/2024/12/rio-quente-resort-ferias-verao.jpg?quality=70&strip=info&w=414&h=280&crop=1" alt="Terreno Florida" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-60"></div>
+                        <div data-i18n="card_new" class="absolute top-3 sm:top-4 left-3 sm:left-4 bg-partner text-white text-[9px] sm:text-[10px] uppercase tracking-wider font-bold px-2 sm:px-3 py-1 sm:py-1.5 rounded-md shadow-md">
+                            Novo no Mercado
+                        </div>
+                        <div class="absolute bottom-3 sm:bottom-4 left-3 sm:left-4 text-white pr-4">
+                            <h4 class="font-heading text-xl sm:text-2xl font-bold leading-tight drop-shadow-md">Terreno Premium Beira-Lago</h4>
+                            <p class="text-xs sm:text-sm font-medium opacity-90 flex items-center gap-1 drop-shadow-md mt-1"><i data-lucide="map-pin" class="w-3 sm:w-4 h-3 sm:h-4 text-accent"></i> Orlando, FL</p>
+                        </div>
+                    </div>
+                    <div class="p-5 sm:p-6 flex-grow flex flex-col bg-slate-50">
+                        <div class="flex justify-between items-center mb-5 sm:mb-6">
+                            <span class="font-heading text-xl sm:text-2xl font-extrabold text-partner">$82,500</span>
+                            <span class="text-[10px] sm:text-xs font-bold bg-blue-100 text-blue-700 px-2 py-1 rounded border border-blue-200 flex items-center gap-1"><i data-lucide="waves" class="w-3 h-3"></i> Água</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 sm:gap-4 mb-5 sm:mb-6 pt-4 border-t border-slate-200 mt-auto">
+                            <div>
+                                <span data-i18n="card_area" class="block text-[9px] sm:text-[10px] uppercase tracking-wider text-slate-500 font-bold mb-1">Área Total</span>
+                                <span class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1 sm:gap-1.5"><i data-lucide="maximize" class="w-3 sm:w-4 h-3 sm:h-4 text-slate-400"></i> 2.1 Acres</span>
+                            </div>
+                            <div>
+                                <span data-i18n="card_water" class="block text-[9px] sm:text-[10px] uppercase tracking-wider text-slate-500 font-bold mb-1">Acesso à Água</span>
+                                <span class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1 sm:gap-1.5"><i data-lucide="anchor" class="w-3 sm:w-4 h-3 sm:h-4 text-slate-400"></i> Aprovado</span>
+                            </div>
+                        </div>
+                        <button data-i18n="card_btn" class="w-full bg-white border-2 border-partner hover:bg-partner text-partner hover:text-white font-bold py-3 sm:py-3.5 rounded-lg transition-colors duration-300 text-xs sm:text-sm tracking-wide">
+                            Analisar Propriedade
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-lg hover:shadow-2xl transition-all duration-500 group flex flex-col">
+                    <div class="relative h-56 sm:h-64 md:h-72 overflow-hidden">
+                        <img src="https://ogimg.infoglobo.com.br/in/22849043-e95-52b/FT1086A/77446665_El-front-viagem-meditacao-Centro-de-Yoga-Montanha-Encantada.jpg" alt="Terreno Colorado" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent opacity-60"></div>
+                        <div class="absolute bottom-3 sm:bottom-4 left-3 sm:left-4 text-white pr-4">
+                            <h4 class="font-heading text-xl sm:text-2xl font-bold leading-tight drop-shadow-md">Retiro nas Montanhas</h4>
+                            <p class="text-xs sm:text-sm font-medium opacity-90 flex items-center gap-1 drop-shadow-md mt-1"><i data-lucide="map-pin" class="w-3 sm:w-4 h-3 sm:h-4 text-accent"></i> Denver, CO</p>
+                        </div>
+                    </div>
+                    <div class="p-5 sm:p-6 flex-grow flex flex-col bg-slate-50">
+                        <div class="flex justify-between items-center mb-5 sm:mb-6">
+                            <span class="font-heading text-xl sm:text-2xl font-extrabold text-partner">$120,000</span>
+                            <span class="text-[10px] sm:text-xs font-bold bg-amber-100 text-amber-700 px-2 py-1 rounded border border-amber-200 flex items-center gap-1"><i data-lucide="mountain" class="w-3 h-3"></i> Vista</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 sm:gap-4 mb-5 sm:mb-6 pt-4 border-t border-slate-200 mt-auto">
+                            <div>
+                                <span data-i18n="card_area" class="block text-[9px] sm:text-[10px] uppercase tracking-wider text-slate-500 font-bold mb-1">Área Total</span>
+                                <span class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1 sm:gap-1.5"><i data-lucide="maximize" class="w-3 sm:w-4 h-3 sm:h-4 text-slate-400"></i> 10.5 Acres</span>
+                            </div>
+                            <div>
+                                <span data-i18n="card_topo" class="block text-[9px] sm:text-[10px] uppercase tracking-wider text-slate-500 font-bold mb-1">Topografia</span>
+                                <span class="text-xs sm:text-sm font-bold text-slate-800 flex items-center gap-1 sm:gap-1.5"><i data-lucide="trending-up" class="w-3 sm:w-4 h-3 sm:h-4 text-slate-400"></i> Mista</span>
+                            </div>
+                        </div>
+                        <button data-i18n="card_btn" class="w-full bg-white border-2 border-partner hover:bg-partner text-partner hover:text-white font-bold py-3 sm:py-3.5 rounded-lg transition-colors duration-300 text-xs sm:text-sm tracking-wide">
+                            Analisar Propriedade
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. BENEFITS (Redesenhado) -->
+    <section id="beneficios" class="py-16 sm:py-20 md:py-24 bg-slate-50 border-y border-slate-200 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+                
+                <!-- Imagem com layout de galeria (agora visível e responsiva em telas menores) -->
+                <div class="relative h-[300px] sm:h-[450px] lg:h-[600px] w-full max-w-lg mx-auto lg:max-w-none order-2 lg:order-1 mt-10 lg:mt-0">
+                    <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Terreno" class="absolute top-0 left-0 w-2/3 h-2/3 object-cover rounded-2xl shadow-xl z-10 border-2 sm:border-4 border-white">
+                    <img src="https://images.unsplash.com/photo-1464013778555-8e723c2f01f8?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Investimento" class="absolute bottom-0 right-0 w-2/3 h-2/3 object-cover rounded-2xl shadow-2xl z-20 border-2 sm:border-4 border-white">
+                    
+                    <!-- Selo flutuante -->
+                    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-white p-4 sm:p-6 rounded-2xl shadow-2xl border border-slate-100 z-30 flex flex-col items-center">
+                        <div class="w-12 h-12 sm:w-16 sm:h-16 bg-accent/10 rounded-full flex items-center justify-center text-accent mb-2">
+                            <i data-lucide="shield-check" class="w-6 h-6 sm:w-8 sm:h-8"></i>
+                        </div>
+                        <p data-i18n="badge_audit" class="text-[10px] sm:text-sm text-slate-500 font-bold uppercase tracking-wider text-center">100% Auditado</p>
+                    </div>
+                </div>
+
+                <!-- Texto à direita -->
+                <div class="order-1 lg:order-2">
+                    <span data-i18n="benefits_tag" class="text-partner font-bold tracking-[0.15em] uppercase text-[10px] sm:text-xs mb-2 sm:mb-3 block text-center lg:text-left">Vantagens Competitivas</span>
+                    <h3 data-i18n="benefits_title" class="font-heading text-3xl sm:text-4xl md:text-5xl font-bold text-slate-900 mb-4 sm:mb-6 leading-tight text-center lg:text-left">A solidez de investir em <span class="text-partner">terras e lotes.</span></h3>
+                    <p data-i18n="benefits_desc" class="text-slate-600 mb-8 sm:mb-10 text-sm sm:text-base md:text-lg leading-relaxed text-center lg:text-left">O nosso ecossistema foi desenhado para trazer liquidez, segurança institucional e rentabilidade muito acima da média para o mercado imobiliário tradicional.</p>
+                    
+                    <div class="space-y-6 sm:space-y-8">
+                        <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5 text-center sm:text-left">
+                            <div class="flex-shrink-0 w-12 h-12 sm:w-14 sm:h-14 bg-blue-50 border border-blue-100 shadow-sm rounded-xl flex items-center justify-center text-partner">
+                                <i data-lucide="file-check-2" class="w-6 h-6 sm:w-7 sm:h-7"></i>
+                            </div>
+                            <div>
+                                <h4 data-i18n="ben1_title" class="font-heading text-base sm:text-lg font-bold text-slate-900 mb-1">Due Diligence Rigorosa</h4>
+                                <p data-i18n="ben1_desc" class="text-slate-600 text-xs sm:text-sm leading-relaxed">Todos os terrenos passam por uma auditoria jurídica e ambiental completa antes de integrarem o nosso portfólio.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5 text-center sm:text-left">
+                            <div class="flex-shrink-0 w-12 h-12 sm:w-14 sm:h-14 bg-amber-50 border border-amber-100 shadow-sm rounded-xl flex items-center justify-center text-accent">
+                                <i data-lucide="trending-up" class="w-6 h-6 sm:w-7 sm:h-7"></i>
+                            </div>
+                            <div>
+                                <h4 data-i18n="ben2_title" class="font-heading text-base sm:text-lg font-bold text-slate-900 mb-1">Rede de Alta Liquidez</h4>
+                                <p data-i18n="ben2_desc" class="text-slate-600 text-xs sm:text-sm leading-relaxed">Conectamos vendedores de forma direta a um ecossistema fechado e ativo de compradores institucionais e investidores privados.</p>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5 text-center sm:text-left">
+                            <div class="flex-shrink-0 w-12 h-12 sm:w-14 sm:h-14 bg-blue-50 border border-blue-100 shadow-sm rounded-xl flex items-center justify-center text-partner">
+                                <i data-lucide="briefcase" class="w-6 h-6 sm:w-7 sm:h-7"></i>
+                            </div>
+                            <div>
+                                <h4 data-i18n="ben3_title" class="font-heading text-base sm:text-lg font-bold text-slate-900 mb-1">Assessoria Premium</h4>
+                                <p data-i18n="ben3_desc" class="text-slate-600 text-xs sm:text-sm leading-relaxed">Atendimento "white-glove" com profissionais seniores auxiliando do interesse inicial até à assinatura da escritura.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. FORMULÁRIO (Com Split Screen de Imagem) -->
+    <section id="vender" class="bg-slate-900 relative">
+        <div class="flex flex-col lg:flex-row w-full max-w-[1600px] mx-auto">
+            
+            <!-- Imagem lado esquerdo com overlay escuro -->
+            <div class="w-full lg:w-5/12 relative flex flex-col justify-center p-8 sm:p-12 lg:p-20 text-white min-h-[350px] md:min-h-[450px] lg:min-h-[500px]">
+                <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1448375240586-882707db888b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80')] bg-cover bg-center"></div>
+                <div class="absolute inset-0 bg-partner mix-blend-multiply opacity-90"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent opacity-80 lg:hidden"></div>
+                
+                <div class="relative z-10">
+                    <span data-i18n="form_tag" class="text-accent font-bold tracking-widest uppercase text-[10px] sm:text-xs mb-3 sm:mb-4 block text-center lg:text-left">Liquidez Imediata</span>
+                    <h3 data-i18n="form_title" class="font-heading text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white mb-4 sm:mb-6 leading-tight text-center lg:text-left">Deseja vender a sua propriedade?</h3>
+                    <p data-i18n="form_desc" class="text-slate-200 mb-8 sm:mb-10 text-sm sm:text-base md:text-lg leading-relaxed font-light text-center lg:text-left">O nosso fundo de investimentos e rede parceira buscam constantemente novas áreas. Envie os dados básicos para uma avaliação preliminar sem compromisso.</p>
+                    
+                    <div class="hidden sm:grid grid-cols-2 gap-6 sm:gap-8 mt-8 sm:mt-12 border-t border-white/20 pt-8 sm:pt-12 text-center lg:text-left">
+                        <div>
+                            <p class="font-heading text-2xl sm:text-3xl font-bold text-white mb-1">48h</p>
+                            <p data-i18n="form_stat1" class="text-[10px] sm:text-xs text-slate-300 uppercase tracking-wider font-semibold">Devolutiva Rápida</p>
+                        </div>
+                        <div>
+                            <p class="font-heading text-2xl sm:text-3xl font-bold text-white mb-1">Zero</p>
+                            <p data-i18n="form_stat2" class="text-[10px] sm:text-xs text-slate-300 uppercase tracking-wider font-semibold">Burocracia Legal</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulário lado direito -->
+            <div class="w-full lg:w-7/12 p-6 sm:p-10 lg:p-20 bg-white">
+                <form id="leadForm" class="space-y-5 sm:space-y-6 max-w-2xl mx-auto">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
+                        <div>
+                            <label data-i18n="label_name" class="block text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Nome Completo</label>
+                            <input type="text" data-i18n-placeholder="ph_name" required class="w-full px-4 sm:px-5 py-3 sm:py-3.5 bg-slate-50 rounded-lg border border-slate-200 focus:bg-white focus:ring-2 focus:ring-partner focus:border-partner outline-none transition-all shadow-sm text-sm" placeholder="O seu nome">
+                        </div>
+                        <div>
+                            <label data-i18n="label_email" class="block text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">E-mail Profissional/Pessoal</label>
+                            <input type="email" data-i18n-placeholder="ph_email" required class="w-full px-4 sm:px-5 py-3 sm:py-3.5 bg-slate-50 rounded-lg border border-slate-200 focus:bg-white focus:ring-2 focus:ring-partner focus:border-partner outline-none transition-all shadow-sm text-sm" placeholder="email@exemplo.com">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label data-i18n="label_phone" class="block text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Telefone de Contacto</label>
+                        <input type="tel" data-i18n-placeholder="ph_phone" class="w-full px-4 sm:px-5 py-3 sm:py-3.5 bg-slate-50 rounded-lg border border-slate-200 focus:bg-white focus:ring-2 focus:ring-partner focus:border-partner outline-none transition-all shadow-sm text-sm" placeholder="+351 900 000 000">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6 border-t border-slate-100 pt-5 sm:pt-6 mt-5 sm:mt-6">
+                        <div>
+                            <label data-i18n="label_loc" class="block text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Localização (Estado / Condado)</label>
+                            <input type="text" data-i18n-placeholder="ph_loc" required class="w-full px-4 sm:px-5 py-3 sm:py-3.5 bg-slate-50 rounded-lg border border-slate-200 focus:bg-white focus:ring-2 focus:ring-partner focus:border-partner outline-none transition-all shadow-sm text-sm" placeholder="Ex: Texas, Travis County">
+                        </div>
+                        <div>
+                            <label data-i18n="label_area" class="block text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Área Estimada (Acres)</label>
+                            <input type="number" step="0.1" data-i18n-placeholder="ph_area" class="w-full px-4 sm:px-5 py-3 sm:py-3.5 bg-slate-50 rounded-lg border border-slate-200 focus:bg-white focus:ring-2 focus:ring-partner focus:border-partner outline-none transition-all shadow-sm text-sm" placeholder="Ex: 5.5">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label data-i18n="label_notes" class="block text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Parcel Number (APN) / Notas Adicionais</label>
+                        <textarea rows="4" data-i18n-placeholder="ph_notes" class="w-full px-4 sm:px-5 py-3 sm:py-3.5 bg-slate-50 rounded-lg border border-slate-200 focus:bg-white focus:ring-2 focus:ring-partner focus:border-partner outline-none transition-all resize-none shadow-sm text-sm" placeholder="Forneça o APN para acelerar a análise..."></textarea>
+                    </div>
+
+                    <button type="submit" data-i18n="form_submit" class="w-full bg-partner hover:bg-partner-dark text-white font-bold text-base sm:text-lg py-3.5 sm:py-4.5 rounded-lg transition-all duration-300 shadow-lg hover:shadow-xl mt-4 sm:mt-6 flex justify-center items-center gap-2">
+                        Submeter Propriedade para Análise <i data-lucide="arrow-right-circle" class="w-4 h-4 sm:w-5 sm:h-5"></i>
+                    </button>
+                    <p id="formSuccessMessage" data-i18n="form_success" class="hidden text-green-700 font-bold text-center mt-4 sm:mt-6 bg-green-50 py-3 sm:py-4 rounded-lg border border-green-200 shadow-sm text-sm">✓ Dados recebidos com sucesso. A nossa equipa entrará em contacto brevemente.</p>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. FOOTER -->
+    <footer class="bg-slate-950 text-slate-400 py-12 sm:py-16 mt-auto relative border-t-4 border-accent">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center md:items-start gap-8 sm:gap-10 text-center md:text-left">
+                
+                <div class="flex flex-col md:flex-row items-center gap-3 sm:gap-4">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 bg-slate-800 rounded-lg flex items-center justify-center text-slate-300 border border-slate-700 shadow-inner shrink-0">
+                        <i data-lucide="map" class="w-5 h-5 sm:w-6 sm:h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <span class="font-heading font-extrabold text-xl sm:text-2xl text-white block leading-none">VP Investments</span>
+                        <span data-i18n="subtitle" class="text-[9px] sm:text-[10px] uppercase tracking-widest mt-1.5 block font-bold">Mercado de Terrenos</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap justify-center md:justify-start gap-4 sm:gap-8 text-xs sm:text-sm font-semibold">
+                    <a href="#" data-i18n="footer_gov" class="hover:text-white transition-colors">Governança</a>
+                    <a href="#" data-i18n="footer_terms" class="hover:text-white transition-colors">Termos de Serviço</a>
+                    <a href="#" data-i18n="footer_priv" class="hover:text-white transition-colors">Privacidade</a>
+                    <a href="#" data-i18n="footer_comp" class="hover:text-white transition-colors">Compliance Institucional</a>
+                </div>
+
+                <div class="flex items-center gap-3 sm:gap-4 bg-slate-900 px-4 sm:px-6 py-3 sm:py-4 rounded-xl border border-slate-800 shadow-lg w-full md:w-auto justify-center md:justify-end">
+                    <div class="text-right">
+                        <span data-i18n="footer_tech" class="block text-[9px] sm:text-[10px] uppercase tracking-[0.2em] text-slate-500 font-bold mb-0.5 sm:mb-1">Tecnologia e Segurança</span>
+                        <span class="block text-xs sm:text-sm font-extrabold text-slate-200">Powered by IronClad Group</span>
+                    </div>
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-slate-700 to-slate-800 rounded-full flex items-center justify-center border border-slate-600 shadow-inner shrink-0">
+                        <i data-lucide="shield" class="w-4 h-4 sm:w-5 sm:h-5 text-white"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-10 sm:mt-16 pt-6 sm:pt-8 border-t border-slate-800 flex flex-col md:flex-row justify-between items-center gap-3 sm:gap-4 text-[10px] sm:text-xs font-semibold tracking-wide text-slate-500 text-center md:text-left">
+                <p>&copy; <span id="currentYear"></span> <span data-i18n="footer_rights">VP Investments. Todos os direitos reservados.</span></p>
+                <p data-i18n="footer_plat">Plataforma Exclusiva para Ativos Reais.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts de Interatividade e Tradução -->
+    <script>
+        // === SISTEMA DE TRADUÇÃO I18N ===
+        const translations = {
+            pt: {
+                subtitle: "Mercado de Terrenos",
+                nav_how: "Como Funciona",
+                nav_benefits: "Benefícios",
+                nav_lands: "Terrenos Disponíveis",
+                btn_announce: "Anunciar Terreno",
+                hero_badge: "Especialistas em Ativos Reais",
+                hero_title: "Construa seu património com terrenos de alto potencial.",
+                hero_desc: "Descubra lotes exclusivos para investimento corporativo ou garanta liquidez rápida para a sua propriedade atual através da nossa rede institucional.",
+                hero_btn_view: 'Explorar Portfólio <i data-lucide="arrow-right" class="w-4 h-4"></i>',
+                hero_btn_sell: "Desejo Vender",
+                float_title: "Lote Institucional Texas",
+                float_desc: '<i data-lucide="map-pin" class="w-3 h-3"></i> Alta Valorização Projetada',
+                float_status: "Fundraising em andamento",
+                stat_1: "Volume Negociado",
+                stat_2: "Lotes Disponíveis",
+                stat_3: "Estados Cobertos",
+                stat_4: "Transações Seguras",
+                how_tag: "Processo Simples",
+                how_title: "Metodologia <span class='text-partner'>Transparente</span>",
+                how_desc: "Processo estruturado e seguro, seja para alocar capital num novo lote ou para liquidar um ativo com rapidez.",
+                how_step1_title: "1. Análise de Portfólio",
+                how_step1_desc: "Navegue pelas nossas opções de terrenos com informações detalhadas, geolocalização e análises de mercado aprofundadas.",
+                how_step2_title: "2. Proposta e Negociação",
+                how_step2_desc: "Encontrou o lote ideal? Envie a sua oferta diretamente pela plataforma com a assessoria da nossa equipa de corretores.",
+                how_step3_title: "3. Fechamento Seguro",
+                how_step3_desc: "Os nossos especialistas jurídicos cuidam de toda a documentação para garantir uma transferência limpa e legalmente protegida.",
+                lands_tag: "Inventário Exclusivo",
+                lands_title: "Terrenos em Destaque",
+                lands_desc: "Oportunidades curadas, com imagens reais e alto potencial de valorização.",
+                lands_btn: "Explorar mapa completo <i data-lucide='arrow-right' class='w-4 h-4'></i>",
+                card_hot: '<i data-lucide="flame" class="w-3 h-3"></i> Hot Listing',
+                card_new: "Novo no Mercado",
+                card_area: "Área Total",
+                card_zoning: "Zoneamento",
+                card_water: "Acesso à Água",
+                card_topo: "Topografia",
+                card_btn: "Analisar Propriedade",
+                badge_audit: "100% Auditado",
+                benefits_tag: "Vantagens Competitivas",
+                benefits_title: "A solidez de investir em <span class='text-partner'>terras e lotes.</span>",
+                benefits_desc: "O nosso ecossistema foi desenhado para trazer liquidez, segurança institucional e rentabilidade muito acima da média para o mercado imobiliário tradicional.",
+                ben1_title: "Due Diligence Rigorosa",
+                ben1_desc: "Todos os terrenos passam por uma auditoria jurídica e ambiental completa antes de integrarem o nosso portfólio.",
+                ben2_title: "Rede de Alta Liquidez",
+                ben2_desc: "Conectamos vendedores de forma direta a um ecossistema fechado e ativo de compradores institucionais e investidores privados.",
+                ben3_title: "Assessoria Premium",
+                ben3_desc: "Atendimento 'white-glove' com profissionais seniores auxiliando do interesse inicial até à assinatura da escritura.",
+                form_tag: "Liquidez Imediata",
+                form_title: "Deseja vender a sua propriedade?",
+                form_desc: "O nosso fundo de investimentos e rede parceira buscam constantemente novas áreas. Envie os dados básicos para uma avaliação preliminar sem compromisso.",
+                form_stat1: "Devolutiva Rápida",
+                form_stat2: "Burocracia Legal",
+                label_name: "Nome Completo",
+                ph_name: "O seu nome",
+                label_email: "E-mail Profissional/Pessoal",
+                ph_email: "email@exemplo.com",
+                label_phone: "Telefone de Contacto",
+                ph_phone: "+351 900 000 000",
+                label_loc: "Localização (Estado / Condado)",
+                ph_loc: "Ex: Texas, Travis County",
+                label_area: "Área Estimada (Acres)",
+                ph_area: "Ex: 5.5",
+                label_notes: "Parcel Number (APN) / Notas Adicionais",
+                ph_notes: "Forneça o APN para acelerar a análise...",
+                form_submit: "Submeter Propriedade para Análise <i data-lucide='arrow-right-circle' class='w-5 h-5'></i>",
+                form_success: "✓ Dados recebidos com sucesso. A nossa equipa entrará em contacto brevemente.",
+                footer_gov: "Governança",
+                footer_terms: "Termos de Serviço",
+                footer_priv: "Privacidade",
+                footer_comp: "Compliance Institucional",
+                footer_tech: "Tecnologia e Segurança",
+                footer_rights: "VP Investments. Todos os direitos reservados.",
+                footer_plat: "Plataforma Exclusiva para Ativos Reais."
+            },
+            en: {
+                subtitle: "Land Marketplace",
+                nav_how: "How it Works",
+                nav_benefits: "Benefits",
+                nav_lands: "Available Lands",
+                btn_announce: "Sell Land",
+                hero_badge: "Real Asset Experts",
+                hero_title: "Build your wealth with high-potential land.",
+                hero_desc: "Discover exclusive lots for corporate investment or secure rapid liquidity for your current property through our institutional network.",
+                hero_btn_view: 'Explore Portfolio <i data-lucide="arrow-right" class="w-4 h-4"></i>',
+                hero_btn_sell: "I Want to Sell",
+                float_title: "Texas Institutional Lot",
+                float_desc: '<i data-lucide="map-pin" class="w-3 h-3"></i> High Projected Value',
+                float_status: "Fundraising in progress",
+                stat_1: "Traded Volume",
+                stat_2: "Available Lots",
+                stat_3: "States Covered",
+                stat_4: "Secure Transactions",
+                how_tag: "Simple Process",
+                how_title: "Transparent <span class='text-partner'>Methodology</span>",
+                how_desc: "Structured and secure process, whether to allocate capital in a new lot or to quickly liquidate an asset.",
+                how_step1_title: "1. Portfolio Analysis",
+                how_step1_desc: "Browse our land options with detailed information, geolocation, and in-depth market analysis.",
+                how_step2_title: "2. Proposal and Negotiation",
+                how_step2_desc: "Found the ideal lot? Send your offer directly through the platform with the assistance of our broker team.",
+                how_step3_title: "3. Secure Closing",
+                how_step3_desc: "Our legal experts handle all documentation to ensure a clean and legally protected transfer.",
+                lands_tag: "Exclusive Inventory",
+                lands_title: "Featured Lands",
+                lands_desc: "Curated opportunities with real images and high appreciation potential.",
+                lands_btn: "Explore full map <i data-lucide='arrow-right' class='w-4 h-4'></i>",
+                card_hot: '<i data-lucide="flame" class="w-3 h-3"></i> Hot Listing',
+                card_new: "New on Market",
+                card_area: "Total Area",
+                card_zoning: "Zoning",
+                card_water: "Water Access",
+                card_topo: "Topography",
+                card_btn: "Analyze Property",
+                badge_audit: "100% Audited",
+                benefits_tag: "Competitive Advantages",
+                benefits_title: "The solidity of investing in <span class='text-partner'>land and lots.</span>",
+                benefits_desc: "Our ecosystem was designed to bring liquidity, institutional security, and profitability well above average for the traditional real estate market.",
+                ben1_title: "Strict Due Diligence",
+                ben1_desc: "All lands undergo a complete legal and environmental audit before joining our portfolio.",
+                ben2_title: "High Liquidity Network",
+                ben2_desc: "We directly connect sellers to a closed and active ecosystem of institutional buyers and private investors.",
+                ben3_title: "Premium Advisory",
+                ben3_desc: "'White-glove' service with senior professionals assisting from initial interest to deed signing.",
+                form_tag: "Immediate Liquidity",
+                form_title: "Want to sell your property?",
+                form_desc: "Our investment fund and partner network are constantly looking for new areas. Send basic data for a preliminary evaluation with no obligation.",
+                form_stat1: "Fast Feedback",
+                form_stat2: "Legal Bureaucracy",
+                label_name: "Full Name",
+                ph_name: "Your name",
+                label_email: "Corporate/Personal E-mail",
+                ph_email: "email@example.com",
+                label_phone: "Contact Phone",
+                ph_phone: "+1 (555) 000-0000",
+                label_loc: "Location (State / County)",
+                ph_loc: "Ex: Texas, Travis County",
+                label_area: "Estimated Area (Acres)",
+                ph_area: "Ex: 5.5",
+                label_notes: "Parcel Number (APN) / Additional Notes",
+                ph_notes: "Provide the APN to speed up the analysis...",
+                form_submit: "Submit Property for Analysis <i data-lucide='arrow-right-circle' class='w-5 h-5'></i>",
+                form_success: "✓ Data successfully received. Our team will contact you shortly.",
+                footer_gov: "Governance",
+                footer_terms: "Terms of Service",
+                footer_priv: "Privacy Policy",
+                footer_comp: "Institutional Compliance",
+                footer_tech: "Technology & Security",
+                footer_rights: "VP Investments. All rights reserved.",
+                footer_plat: "Exclusive Platform for Real Assets."
+            },
+            es: {
+                subtitle: "Mercado de Terrenos",
+                nav_how: "Cómo Funciona",
+                nav_benefits: "Beneficios",
+                nav_lands: "Terrenos Disponibles",
+                btn_announce: "Vender Terreno",
+                hero_badge: "Expertos en Activos Reales",
+                hero_title: "Construya su patrimonio con terrenos de alto potencial.",
+                hero_desc: "Descubra lotes exclusivos para inversión corporativa o garantice liquidez rápida para su propiedad actual a través de nuestra red institucional.",
+                hero_btn_view: 'Explorar Portafolio <i data-lucide="arrow-right" class="w-4 h-4"></i>',
+                hero_btn_sell: "Deseo Vender",
+                float_title: "Lote Institucional Texas",
+                float_desc: '<i data-lucide="map-pin" class="w-3 h-3"></i> Alta Valoración Proyectada',
+                float_status: "Fundraising en curso",
+                stat_1: "Volumen Negociado",
+                stat_2: "Lotes Disponibles",
+                stat_3: "Estados Cubiertos",
+                stat_4: "Transacciones Seguras",
+                how_tag: "Proceso Simple",
+                how_title: "Metodología <span class='text-partner'>Transparente</span>",
+                how_desc: "Proceso estructurado y seguro, ya sea para asignar capital en un nuevo lote o para liquidar un activo rápidamente.",
+                how_step1_title: "1. Análisis de Portafolio",
+                how_step1_desc: "Explore nuestras opciones de terrenos con información detallada, geolocalización y análisis de mercado profundos.",
+                how_step2_title: "2. Propuesta y Negociación",
+                how_step2_desc: "¿Encontró el lote ideal? Envíe su oferta directamente por la plataforma con la asesoría de nuestro equipo de corredores.",
+                how_step3_title: "3. Cierre Seguro",
+                how_step3_desc: "Nuestros expertos legales manejan toda la documentación para asegurar una transferencia limpia y legalmente protegida.",
+                lands_tag: "Inventario Exclusivo",
+                lands_title: "Terrenos Destacados",
+                lands_desc: "Oportunidades seleccionadas, con imágenes reales y alto potencial de apreciación.",
+                lands_btn: "Explorar mapa completo <i data-lucide='arrow-right' class='w-4 h-4'></i>",
+                card_hot: '<i data-lucide="flame" class="w-3 h-3"></i> Destacado',
+                card_new: "Nuevo en el Mercado",
+                card_area: "Área Total",
+                card_zoning: "Zonificación",
+                card_water: "Acceso al Agua",
+                card_topo: "Topografía",
+                card_btn: "Analizar Propiedad",
+                badge_audit: "100% Auditado",
+                benefits_tag: "Ventajas Competitivas",
+                benefits_title: "La solidez de invertir en <span class='text-partner'>tierras y lotes.</span>",
+                benefits_desc: "Nuestro ecosistema fue diseñado para brindar liquidez, seguridad institucional y rentabilidad muy superior a la media del mercado inmobiliario tradicional.",
+                ben1_title: "Due Diligence Estricta",
+                ben1_desc: "Todos los terrenos pasan por una auditoría legal y ambiental completa antes de integrarse a nuestro portafolio.",
+                ben2_title: "Red de Alta Liquidez",
+                ben2_desc: "Conectamos vendedores directamente con un ecosistema cerrado y activo de compradores institucionales e inversores privados.",
+                ben3_title: "Asesoría Premium",
+                ben3_desc: "Servicio 'white-glove' con profesionales sénior que asisten desde el interés inicial hasta la firma de la escritura.",
+                form_tag: "Liquidez Inmediata",
+                form_title: "¿Desea vender su propiedad?",
+                form_desc: "Nuestro fondo de inversión y red de socios buscan constantemente nuevas áreas. Envíe los datos básicos para una evaluación preliminar sin compromiso.",
+                form_stat1: "Respuesta Rápida",
+                form_stat2: "Burocracia Legal",
+                label_name: "Nombre Completo",
+                ph_name: "Su nombre",
+                label_email: "Correo Corporativo/Personal",
+                ph_email: "email@ejemplo.com",
+                label_phone: "Teléfono de Contacto",
+                ph_phone: "+34 600 000 000",
+                label_loc: "Ubicación (Estado / Condado)",
+                ph_loc: "Ej: Texas, Travis County",
+                label_area: "Área Estimada (Acres)",
+                ph_area: "Ej: 5.5",
+                label_notes: "Número de Parcela (APN) / Notas Adicionales",
+                ph_notes: "Proporcione el APN para acelerar el análisis...",
+                form_submit: "Enviar Propiedad para Análisis <i data-lucide='arrow-right-circle' class='w-5 h-5'></i>",
+                form_success: "✓ Datos recibidos con éxito. Nuestro equipo se pondrá en contacto en breve.",
+                footer_gov: "Gobernanza",
+                footer_terms: "Términos de Servicio",
+                footer_priv: "Privacidad",
+                footer_comp: "Cumplimiento Institucional",
+                footer_tech: "Tecnología y Seguridad",
+                footer_rights: "VP Investments. Todos los derechos reservados.",
+                footer_plat: "Plataforma Exclusiva para Activos Reales."
+            }
+        };
+
+        function setLanguage(lang) {
+            document.documentElement.lang = lang;
+            const dict = translations[lang];
+
+            // Traduzir textos com data-i18n
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key]) {
+                    el.innerHTML = dict[key];
+                }
+            });
+
+            // Traduzir placeholders com data-i18n-placeholder
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (dict[key]) {
+                    el.placeholder = dict[key];
+                }
+            });
+
+            // Recriar ícones após modificar o innerHTML
+            lucide.createIcons();
+        }
+
+        // Listener para o dropdown de linguagem
+        document.getElementById('language-selector').addEventListener('change', (e) => {
+            setLanguage(e.target.value);
+        });
+
+        // Toggle do Menu Mobile
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Fechar menu mobile ao clicar num link
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // === INICIALIZAÇÃO ===
+        lucide.createIcons();
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+        // Simulação de envio de formulário
+        document.getElementById('leadForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = this.querySelector('button[type="submit"]');
+            const originalText = btn.innerHTML;
+            
+            btn.innerHTML = '<svg class="animate-spin -ml-1 mr-2 h-4 w-4 sm:h-5 sm:w-5 text-white inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>...';
+            btn.disabled = true;
+
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                this.reset();
+                document.getElementById('formSuccessMessage').classList.remove('hidden');
+                
+                setTimeout(() => {
+                    document.getElementById('formSuccessMessage').classList.add('hidden');
+                }, 5000);
+            }, 1500);
+        });
+
+        // Efeito Glassmorphism no header ao rolar
+        window.addEventListener('scroll', () => {
+            const header = document.querySelector('header');
+            if (window.scrollY > 20) {
+                header.classList.add('shadow-md', 'bg-white/90');
+                header.classList.remove('shadow-sm', 'bg-white');
+            } else {
+                header.classList.add('shadow-sm', 'bg-white');
+                header.classList.remove('shadow-md', 'bg-white/90');
+            }
+        });
+    </script>
+</body>
+</html>
