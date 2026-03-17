@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Marketplace de Terrenos | VP Investments</title>
+    <link rel="icon" type="image/png" href="vp.png">
+    <link rel="apple-touch-icon" href="vp.png">
     
     <!-- Tailwind CSS para estilização rápida e responsiva -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -83,6 +85,27 @@
             -webkit-backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, 0.1);
         }
+
+        .Logovp {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0; /* Impede que a logo esprema em telas menores */
+            width: 120px;   /* Largura fixa para mobile */
+        }
+
+        @media (min-width: 1024px) {
+            .Logovp {
+                width: 180px; /* Largura maior para desktop */
+            }
+        }
+
+        .Logovp img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        
     </style>
 </head>
 <body class="text-slate-800 antialiased flex flex-col min-h-screen selection:bg-partner selection:text-white overflow-x-hidden">
@@ -91,15 +114,11 @@
     <header class="bg-white/90 backdrop-blur-md shadow-sm sticky top-0 z-50 border-b border-slate-200 transition-all duration-300 relative">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
             <!-- Logo do Parceiro -->
-            <div class="flex items-center gap-2 sm:gap-3">
-                <div class="w-8 h-8 sm:w-10 sm:h-10 bg-gradient-to-br from-partner to-partner-dark rounded-md flex items-center justify-center text-white shadow-md shrink-0">
-                    <i data-lucide="map" class="w-4 h-4 sm:w-5 sm:h-5"></i>
-                </div>
-                <div>
-                    <h1 class="font-heading font-extrabold text-lg sm:text-xl text-partner leading-tight tracking-tight">VP Investments</h1>
-                    <p data-i18n="subtitle" class="text-[8px] sm:text-[10px] text-slate-500 font-bold tracking-[0.1em] sm:tracking-[0.15em] uppercase">Mercado de Terrenos</p>
-                </div>
+
+            <div class="Logovp">
+                <img src="9867.png" width="500" alt="VP Investments Logo" >
             </div>
+            
 
             <!-- Navegação Desktop -->
             <nav class="hidden lg:flex gap-8 font-semibold text-sm text-slate-600">
